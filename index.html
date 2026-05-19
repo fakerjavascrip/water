@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智慧水文 · 水文气象数据监测平台</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+</head>
+<body>
+    <!-- 背景装饰 -->
+    <div class="bg-decoration">
+        <div class="bg-grid"></div>
+        <div class="bg-glow glow-1"></div>
+        <div class="bg-glow glow-2"></div>
+        <div class="bg-glow glow-3"></div>
+    </div>
+
+    <!-- 顶部导航 -->
+    <header class="header">
+        <div class="header-left">
+            <div class="logo">
+                <svg class="logo-icon" viewBox="0 0 48 48" fill="none">
+                    <path d="M24 4C24 4 8 22 8 32C8 40.8366 15.1634 48 24 48C32.8366 48 40 40.8366 40 32C40 22 24 4 24 4Z" fill="url(#logoGrad)" stroke="#5ec8ff" stroke-width="1.5"/>
+                    <path d="M16 32C16 36.4183 19.5817 40 24 40" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+                    <defs>
+                        <linearGradient id="logoGrad" x1="8" y1="4" x2="40" y2="48" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#2196f3"/>
+                            <stop offset="1" stop-color="#0d47a1"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <div class="logo-text">
+                    <h1>智慧水文</h1>
+                    <span>HYDRO-METEOROLOGICAL DATA PLATFORM</span>
+                </div>
+            </div>
+        </div>
+        <nav class="nav-menu">
+            <a href="#dashboard" class="nav-item active">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+                数据总览
+            </a>
+            <a href="#rainfall" class="nav-item">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M6 14.03A8.96 8.96 0 0114.5 4a8.96 8.96 0 018.5 6.03A4.5 4.5 0 0118.5 19h-12A4.5 4.5 0 016 14.03z" opacity=".3"/><path d="M9 20l-2 3M13 20l-2 3M17 20l-2 3"/></svg>
+                降雨监测
+            </a>
+            <a href="#water-level" class="nav-item">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M3 12c0-1.5 1.5-2 3-2s1.5 2 3 2 1.5-2 3-2 1.5 2 3 2 1.5-2 3-2 3 .5 3 2v8H3v-8z"/></svg>
+                河流水位
+            </a>
+            <a href="#flow" class="nav-item">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M2 12h20M2 8h20M2 16h14"/></svg>
+                流速分析
+            </a>
+            <a href="#report" class="nav-item">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6zM8 13h8M8 17h5"/></svg>
+                统计报表
+            </a>
+        </nav>
+        <div class="header-right">
+            <div class="status-pill">
+                <span class="status-dot"></span>
+                系统正常
+            </div>
+            <div class="datetime" id="datetime">--</div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <!-- 标题与说明 -->
+        <section class="page-header">
+            <div>
+                <h2 class="page-title">水文气象实时监测中心</h2>
+                <p class="page-subtitle">实时采集 · 智能分析 · 精准预警 — 守护每一滴水的安全流动</p>
+            </div>
+            <div class="action-bar">
+                <button class="btn btn-ghost" id="refreshBtn">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M17.65 6.35A8 8 0 106 17.65l1.42-1.42A6 6 0 1117.66 8.34"/></svg>
+                    刷新数据
+                </button>
+                <button class="btn btn-primary" id="exportBtn">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg>
+                    导出报告
+                </button>
+            </div>
+        </section>
+
+        <!-- 数据概览卡片 -->
+        <section class="overview-grid" id="dashboard">
+            <div class="overview-card card-rain">
+                <div class="card-header">
+                    <div class="card-icon icon-blue">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 13a4 4 0 11-8 0 4 4 0 018 0z"/><path d="M12 3v2M12 19v2M5 12H3M21 12h-2M7 17l3-3M14 14l3 3M17 7l-3 3M10 10L7 7"/></svg>
+                    </div>
+                    <span class="card-tag">当前 24h</span>
+                </div>
+                <div class="card-label">累计降雨量</div>
+                <div class="card-value"><span id="rainValue">42.6</span><em>mm</em></div>
+                <div class="card-trend trend-up">
+                    <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M7 14l5-5 5 5z"/></svg>
+                    较昨日 +12.4%
+                </div>
+                <div class="card-spark" id="sparkRain"></div>
+            </div>
+
+            <div class="overview-card card-level">
+                <div class="card-header">
+                    <div class="card-icon icon-cyan">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12c1.5-1.5 3-1.5 4.5 0S10.5 13.5 12 12s3-1.5 4.5 0S19.5 13.5 21 12"/><path d="M3 6c1.5-1.5 3-1.5 4.5 0S10.5 7.5 12 6s3-1.5 4.5 0S19.5 7.5 21 6"/><path d="M3 18c1.5-1.5 3-1.5 4.5 0S10.5 19.5 12 18s3-1.5 4.5 0S19.5 19.5 21 18"/></svg>
+                    </div>
+                    <span class="card-tag">实时</span>
+                </div>
+                <div class="card-label">河流平均水位</div>
+                <div class="card-value"><span id="levelValue">28.45</span><em>m</em></div>
+                <div class="card-trend trend-up">
+                    <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M7 14l5-5 5 5z"/></svg>
+                    较小时 +0.08 m
+                </div>
+                <div class="card-spark" id="sparkLevel"></div>
+            </div>
+
+            <div class="overview-card card-flow">
+                <div class="card-header">
+                    <div class="card-icon icon-teal">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12h6l2-3 4 6 2-3h6"/></svg>
+                    </div>
+                    <span class="card-tag">实时</span>
+                </div>
+                <div class="card-label">平均流速</div>
+                <div class="card-value"><span id="flowValue">2.35</span><em>m/s</em></div>
+                <div class="card-trend trend-down">
+                    <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>
+                    较小时 -0.12 m/s
+                </div>
+                <div class="card-spark" id="sparkFlow"></div>
+            </div>
+
+            <div class="overview-card card-station">
+                <div class="card-header">
+                    <div class="card-icon icon-purple">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    </div>
+                    <span class="card-tag">站点</span>
+                </div>
+                <div class="card-label">在线监测站点</div>
+                <div class="card-value"><span id="stationValue">128</span><em>/ 132</em></div>
+                <div class="card-trend trend-neutral">
+                    <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><circle cx="12" cy="12" r="4"/></svg>
+                    在线率 96.97%
+                </div>
+                <div class="card-spark" id="sparkStation"></div>
+            </div>
+        </section>
+
+        <!-- 查询面板 -->
+        <section class="query-panel">
+            <div class="query-title">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M10 2a8 8 0 015.293 13.957l5.375 5.375-1.336 1.336-5.375-5.375A8 8 0 1110 2zm0 2a6 6 0 100 12 6 6 0 000-12z"/></svg>
+                数据查询
+            </div>
+            <div class="query-form">
+                <div class="form-item">
+                    <label>监测站点</label>
+                    <select id="stationSelect">
+                        <option value="all">全部站点</option>
+                        <option value="s1">长江·宜昌站</option>
+                        <option value="s2">黄河·小浪底站</option>
+                        <option value="s3">珠江·梧州站</option>
+                        <option value="s4">淮河·蚌埠站</option>
+                        <option value="s5">松花江·哈尔滨站</option>
+                    </select>
+                </div>
+                <div class="form-item">
+                    <label>数据类型</label>
+                    <select id="typeSelect">
+                        <option value="all">全部数据</option>
+                        <option value="rain">降雨量</option>
+                        <option value="level">水位</option>
+                        <option value="flow">流速</option>
+                    </select>
+                </div>
+                <div class="form-item">
+                    <label>时间范围</label>
+                    <div class="range-group">
+                        <button class="range-btn active" data-range="24h">24小时</button>
+                        <button class="range-btn" data-range="7d">7天</button>
+                        <button class="range-btn" data-range="30d">30天</button>
+                        <button class="range-btn" data-range="1y">1年</button>
+                    </div>
+                </div>
+                <div class="form-item">
+                    <label>&nbsp;</label>
+                    <button class="btn btn-primary btn-block" id="queryBtn">
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M10 2a8 8 0 015.293 13.957l5.375 5.375-1.336 1.336-5.375-5.375A8 8 0 1110 2zm0 2a6 6 0 100 12 6 6 0 000-12z"/></svg>
+                        立即查询
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 主图表区域 -->
+        <section class="chart-grid">
+            <div class="chart-card chart-large" id="rainfall">
+                <div class="chart-header">
+                    <div>
+                        <h3>降雨量变化趋势</h3>
+                        <span class="chart-sub">柱状图 · 按时段统计</span>
+                    </div>
+                    <div class="chart-tabs">
+                        <button class="tab-btn active" data-chart="rain" data-mode="hour">时</button>
+                        <button class="tab-btn" data-chart="rain" data-mode="day">日</button>
+                        <button class="tab-btn" data-chart="rain" data-mode="month">月</button>
+                    </div>
+                </div>
+                <div class="chart-body" id="chartRain"></div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div>
+                        <h3>水位实时趋势</h3>
+                        <span class="chart-sub">折线图 · 单位 m</span>
+                    </div>
+                    <div class="legend-mini">
+                        <span><i style="background:#5ec8ff"></i>实测水位</span>
+                        <span><i style="background:#ff9f43"></i>警戒线</span>
+                    </div>
+                </div>
+                <div class="chart-body" id="chartLevel"></div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div>
+                        <h3>流速变化曲线</h3>
+                        <span class="chart-sub">折线图 · 单位 m/s</span>
+                    </div>
+                    <div class="legend-mini">
+                        <span><i style="background:#1abc9c"></i>主河道</span>
+                        <span><i style="background:#8e44ff"></i>支流</span>
+                    </div>
+                </div>
+                <div class="chart-body" id="chartFlow"></div>
+            </div>
+
+            <div class="chart-card chart-large">
+                <div class="chart-header">
+                    <div>
+                        <h3>多站点降雨量对比</h3>
+                        <span class="chart-sub">横向柱状图 · 7日累计</span>
+                    </div>
+                </div>
+                <div class="chart-body" id="chartCompare"></div>
+            </div>
+        </section>
+
+        <!-- 数据表格 -->
+        <section class="table-card">
+            <div class="table-header">
+                <div>
+                    <h3>实时监测数据明细</h3>
+                    <span class="chart-sub">最近更新时间 <em id="updateTime">--</em></span>
+                </div>
+                <div class="table-filter">
+                    <input type="text" id="searchInput" placeholder="搜索站点名称 / 编号..." />
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>编号</th>
+                            <th>监测站点</th>
+                            <th>所属流域</th>
+                            <th>降雨量 (mm)</th>
+                            <th>水位 (m)</th>
+                            <th>流速 (m/s)</th>
+                            <th>状态</th>
+                            <th>更新时间</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dataTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <footer class="footer">
+            <div>© 2026 智慧水文气象数据平台 · 仅作展示用途</div>
+            <div>数据更新频率：1分钟 / 次 · 技术支持：ECharts + 纯前端模拟数据</div>
+        </footer>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
